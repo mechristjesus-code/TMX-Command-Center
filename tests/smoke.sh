@@ -10,7 +10,7 @@ export TMX_CONFIG_DIR="$HOME/.config/tmx"
 export TMX_DATA_DIR="$HOME/.local/share/tmx"
 run_tmx() { bash "$ROOT/bin/tmx" "$@"; }
 run_tmx help >/dev/null
-run_tmx version | grep -qx '0.3.1'
+run_tmx version | grep -qx '0.3.2'
 run_tmx status | grep -q 'Config: valid'
 run_tmx config set log_lines 250
 grep -q '^log_lines=250$' "$TMX_CONFIG_DIR/config"
