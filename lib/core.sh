@@ -8,7 +8,7 @@ TMX_LOG="$TMX_DATA_DIR/activity.log"
 TMX_BACKUPS="$TMX_DATA_DIR/backups"
 mkdir -p "$TMX_CONFIG_DIR" "$TMX_DATA_DIR" "$TMX_BACKUPS"
 tmx_init_config() {
-  [[ -f "$TMX_CONFIG" ]] || printf 'backup_retention=10\nlog_lines=100\n' > "$TMX_CONFIG"
+  [[ -f "$TMX_CONFIG" ]] || { umask 077; printf 'backup_retention=10\nlog_lines=100\n' > "$TMX_CONFIG"; }
 }
 tmx_validate_config_file() {
   local file="${1:-$TMX_CONFIG}"
@@ -47,8 +47,8 @@ tmx_config_set() {
   chmod 600 "$tmp"; mv "$tmp" "$TMX_CONFIG"
   tmx_log "config.set $key=$value"
 }
-tmx_backup() {
-  local stamp dest tmp stage retention count file
+tmx_backup() (
+  local stamp dest tmp stage retention count file item
   command -v tar >/dev/null 2>&1 || { echo "tar is required" >&2; return 1; }
   command -v mktemp >/dev/null 2>&1 || return 1
   stamp="$(date '+%Y%m%d-%H%M%S')"
@@ -56,11 +56,10 @@ tmx_backup() {
   [[ ! -e "$dest" ]] || dest="$TMX_BACKUPS/tmx-$stamp-$$.tar.gz"
   stage="$(mktemp -d "${TMPDIR:-/tmp}/tmx-stage.XXXXXX")"
   tmp="$(mktemp "${TMPDIR:-/tmp}/tmx-backup.XXXXXX.tar.gz")"
-  trap 'rm -rf "$stage"; rm -f "$tmp"' RETURN
+  trap 'rm -rf "$stage"; rm -f "$tmp"' EXIT
   mkdir -p "$stage/config" "$stage/data"
   [[ ! -d "$TMX_CONFIG_DIR" ]] || cp -R "$TMX_CONFIG_DIR/." "$stage/config/"
   if [[ -d "$TMX_DATA_DIR" ]]; then
-    mkdir -p "$stage/data"
     [[ ! -f "$TMX_LOG" ]] || cp "$TMX_LOG" "$stage/data/activity.log"
     for item in "$TMX_DATA_DIR"/*; do
       [[ -f "$item" ]] || continue
@@ -81,7 +80,7 @@ tmx_backup() {
     echo "Notice: $count backups exceed the configured threshold ($retention); no backups were deleted." >&2
   fi
   echo "$dest"
-}
+)
 tmx_backups_list() {
   mkdir -p "$TMX_BACKUPS"
   for file in "$TMX_BACKUPS"/tmx-*.tar.gz; do
@@ -100,7 +99,7 @@ tmx_restore_preview() {
 }
 tmx_doctor() {
   local failed=0
-  for cmd in bash tar awk date mktemp; do
+  for cmd in bash tar awk date mktemp cp mv; do
     if command -v "$cmd" >/dev/null 2>&1; then printf '[OK] %s\n' "$cmd"; else printf '[MISSING] %s\n' "$cmd"; failed=1; fi
   done
   if command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1; then echo '[OK] SHA-256 utility'; else echo '[MISSING] SHA-256 utility'; failed=1; fi
@@ -121,7 +120,7 @@ tmx_main() {
   case "$cmd" in
     help|-h|--help) sed -n '/^## COMMANDS/,/^## END COMMANDS/p' "$TMX_HOME/README.md" | sed '1d;$d' ;;
     version) cat "$TMX_HOME/VERSION" ;;
-    status) echo "TMX $(cat "$TMX_HOME/VERSION")"; echo "Install: $TMX_HOME"; echo "Data: $TMX_DATA_DIR"; echo "Config: $TMX_CONFIG"; tmx_validate_config_file && echo "Config: valid" || echo "Config: INVALID" ;;
+    status) echo "TMX $(cat "$TMX_HOME/VERSION")"; echo "Install: $TMX_HOME"; echo "Data: $TMX_DATA_DIR"; echo "Config: $TMX_CONFIG"; tmx_validate_config_file && echo "Config: valid" || { echo "Config: INVALID"; return 1; } ;;
     doctor) tmx_doctor ;;
     config) case "${1:-show}" in show) tmx_config_show ;; set) shift; tmx_config_set "${1:-}" "${2:-}" ;; *) echo "Usage: tmx config show | set KEY VALUE" >&2; return 2 ;; esac ;;
     backup) tmx_backup ;;
