@@ -19,7 +19,7 @@ bash install.sh
 
 After installation, run `tmx help`, `tmx doctor`, and `tmx self-test`.
 
-## Commands
+## COMMANDS
 - `tmx status` — installation and runtime status
 - `tmx doctor` — read-only dependency and storage checks
 - `tmx config show|set` — validated local settings
