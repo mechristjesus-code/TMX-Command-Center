@@ -19,7 +19,9 @@ bash install.sh
 
 After installation, run `tmx help`, `tmx doctor`, and `tmx self-test`.
 
-## Commands
+Current development version: **0.3.2**.
+
+## COMMANDS
 - `tmx status` — installation and runtime status
 - `tmx doctor` — read-only dependency and storage checks
 - `tmx config show|set` — validated local settings
@@ -31,10 +33,15 @@ After installation, run `tmx help`, `tmx doctor`, and `tmx self-test`.
 - `tmx log [LINES]` — view local activity log
 - `tmx self-test` — isolated smoke tests
 
+## END COMMANDS
+
 ## Data locations
 - Config: `~/.config/tmx/config`
 - State and logs: `~/.local/share/tmx`
 - Backups: `~/.local/share/tmx/backups`
+
+## Validation
+Run `bash -n install.sh bin/tmx lib/core.sh jobs/health-check.sh tests/smoke.sh` and `bash tests/smoke.sh`. CI runs these checks on pushes and pull requests. Checksum verification is tested from a different working directory. Physical Android/Termux validation is still required before production use.
 
 ## Safety
 TMX does not automatically restore, delete, upload, publish, or change Android settings. Review `docs/SECURITY.md` before use. This project is under active development; test backups and restore procedures on disposable data first.

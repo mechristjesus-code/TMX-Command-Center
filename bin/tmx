@@ -1,0 +1,12 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -euo pipefail
+TMX_HOME="${TMX_HOME:-$HOME/.local/opt/tmx}"
+TMX_CONFIG_DIR="${TMX_CONFIG_DIR:-$HOME/.config/tmx}"
+TMX_DATA_DIR="${TMX_DATA_DIR:-$HOME/.local/share/tmx}"
+export TMX_HOME TMX_CONFIG_DIR TMX_DATA_DIR
+if [[ ! -d "$TMX_HOME/lib" ]]; then
+  echo "TMX installation not found at $TMX_HOME" >&2; exit 1
+fi
+# shellcheck source=../lib/core.sh
+source "$TMX_HOME/lib/core.sh"
+tmx_main "$@"
