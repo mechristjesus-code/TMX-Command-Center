@@ -48,7 +48,7 @@ tmx_config_set() {
   tmx_log "config.set $key=$value"
 }
 tmx_backup() {
-  local stamp dest tmp stage rel
+  local stamp dest tmp stage retention count file
   command -v tar >/dev/null 2>&1 || { echo "tar is required" >&2; return 1; }
   command -v mktemp >/dev/null 2>&1 || return 1
   stamp="$(date '+%Y%m%d-%H%M%S')"
@@ -72,6 +72,14 @@ tmx_backup() {
   mv "$tmp" "$dest"
   tmx_checksum "$dest" > "$dest.sha256"
   tmx_log "backup.created $(basename "$dest")"
+  retention="$(awk -F= '$1=="backup_retention"{print $2}' "$TMX_CONFIG")"
+  count=0
+  for file in "$TMX_BACKUPS"/tmx-*.tar.gz; do
+    [[ -f "$file" ]] && ((count+=1))
+  done
+  if (( count > retention )); then
+    echo "Notice: $count backups exceed the configured threshold ($retention); no backups were deleted." >&2
+  fi
   echo "$dest"
 }
 tmx_backups_list() {
