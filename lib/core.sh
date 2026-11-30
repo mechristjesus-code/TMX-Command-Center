@@ -72,7 +72,9 @@ tmx_backup() {
 }
 tmx_backups_list() {
   mkdir -p "$TMX_BACKUPS"
-  find "$TMX_BACKUPS" -type f -name 'tmx-*.tar.gz' -print | sort
+  for file in "$TMX_BACKUPS"/tmx-*.tar.gz; do
+    [[ -f "$file" ]] && printf '%s\\n' "$file"
+  done
 }
 tmx_backup_verify() {
   local file="${1:-}"
@@ -86,7 +88,7 @@ tmx_restore_preview() {
 }
 tmx_doctor() {
   local failed=0
-  for cmd in bash tar find awk date mktemp; do
+  for cmd in bash tar awk date mktemp; do
     if command -v "$cmd" >/dev/null 2>&1; then printf '[OK] %s\n' "$cmd"; else printf '[MISSING] %s\n' "$cmd"; failed=1; fi
   done
   if command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1; then echo '[OK] SHA-256 utility'; else echo '[MISSING] SHA-256 utility'; failed=1; fi
