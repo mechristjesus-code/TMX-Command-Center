@@ -61,8 +61,12 @@ tmx_backup() {
   [[ ! -d "$TMX_CONFIG_DIR" ]] || cp -R "$TMX_CONFIG_DIR/." "$stage/config/"
   if [[ -d "$TMX_DATA_DIR" ]]; then
     mkdir -p "$stage/data"
-    find "$TMX_DATA_DIR" -maxdepth 1 -type f ! -name 'activity.log' -exec cp {} "$stage/data/" \; 2>/dev/null || true
     [[ ! -f "$TMX_LOG" ]] || cp "$TMX_LOG" "$stage/data/activity.log"
+    for item in "$TMX_DATA_DIR"/*; do
+      [[ -f "$item" ]] || continue
+      [[ "$item" == "$TMX_LOG" ]] && continue
+      cp "$item" "$stage/data/"
+    done
   fi
   tar -czf "$tmp" -C "$stage" .
   mv "$tmp" "$dest"
