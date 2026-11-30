@@ -48,7 +48,7 @@ tmx_config_set() {
   tmx_log "config.set $key=$value"
 }
 tmx_backup() (
-  local stamp dest tmp stage retention count file item
+  local stamp dest tmp stage retention count file item checksum_tmp
   command -v tar >/dev/null 2>&1 || { echo "tar is required" >&2; return 1; }
   command -v mktemp >/dev/null 2>&1 || return 1
   stamp="$(date '+%Y%m%d-%H%M%S')"
@@ -56,7 +56,8 @@ tmx_backup() (
   [[ ! -e "$dest" ]] || dest="$TMX_BACKUPS/tmx-$stamp-$$.tar.gz"
   stage="$(mktemp -d "${TMPDIR:-/tmp}/tmx-stage.XXXXXX")"
   tmp="$(mktemp "${TMPDIR:-/tmp}/tmx-backup.XXXXXX.tar.gz")"
-  trap 'rm -rf "$stage"; rm -f "$tmp"' EXIT
+  checksum_tmp="$dest.sha256.tmp.$"
+  trap 'rm -rf "$stage"; rm -f "$tmp" "$checksum_tmp"' EXIT
   mkdir -p "$stage/config" "$stage/data"
   [[ ! -d "$TMX_CONFIG_DIR" ]] || cp -R "$TMX_CONFIG_DIR/." "$stage/config/"
   if [[ -d "$TMX_DATA_DIR" ]]; then
@@ -69,7 +70,8 @@ tmx_backup() (
   fi
   tar -czf "$tmp" -C "$stage" .
   mv "$tmp" "$dest"
-  tmx_checksum "$dest" > "$dest.sha256"
+  (cd "$TMX_BACKUPS" && tmx_checksum "$(basename "$dest")" > "$checksum_tmp")
+  mv "$checksum_tmp" "$dest.sha256"
   tmx_log "backup.created $(basename "$dest")"
   retention="$(awk -F= '$1=="backup_retention"{print $2}' "$TMX_CONFIG")"
   count=0
