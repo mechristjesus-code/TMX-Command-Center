@@ -21,7 +21,7 @@ run_tmx job list | grep -qx health-check
 if run_tmx job run 'health-check; id' >/dev/null 2>&1; then echo "Unallowlisted job unexpectedly accepted" >&2; exit 1; fi
 archive="$(run_tmx backup)"
 [[ -f "$archive" && -f "$archive.sha256" ]]
-run_tmx backup-verify "$archive" >/dev/null
+(cd "$TMP" && run_tmx backup-verify "$archive" >/dev/null)
 run_tmx backups | grep -Fqx "$archive"
 run_tmx restore-preview "$archive" | grep -q './config'
 if run_tmx backup-verify "$TMP/missing.tar.gz" >/dev/null 2>&1; then echo "Missing archive unexpectedly verified" >&2; exit 1; fi
@@ -29,5 +29,8 @@ cp "$archive" "$TMP/tampered.tar.gz"
 cp "$archive.sha256" "$TMP/tampered.tar.gz.sha256"
 printf 'tamper' >> "$TMP/tampered.tar.gz"
 if run_tmx backup-verify "$TMP/tampered.tar.gz" >/dev/null 2>&1; then echo "Tampered archive unexpectedly verified" >&2; exit 1; fi
+printf 'log_lines=0\nbackup_retention=10\n' > "$TMX_CONFIG_DIR/config"
+if run_tmx status >/dev/null 2>&1; then echo "Invalid config status unexpectedly succeeded" >&2; exit 1; fi
+printf 'log_lines=250\nbackup_retention=10\n' > "$TMX_CONFIG_DIR/config"
 run_tmx log 20 | grep -q 'backup.created'
 echo "TMX smoke tests passed"
