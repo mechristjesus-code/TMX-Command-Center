@@ -31,6 +31,8 @@ After installation, run `tmx help`, `tmx doctor`, and `tmx self-test`.
 - `tmx log [LINES]` — view local activity log
 - `tmx self-test` — isolated smoke tests
 
+## END COMMANDS
+
 ## Data locations
 - Config: `~/.config/tmx/config`
 - State and logs: `~/.local/share/tmx`
