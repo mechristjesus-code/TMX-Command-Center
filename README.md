@@ -38,5 +38,8 @@ After installation, run `tmx help`, `tmx doctor`, and `tmx self-test`.
 - State and logs: `~/.local/share/tmx`
 - Backups: `~/.local/share/tmx/backups`
 
+## Validation
+Run `bash -n install.sh bin/tmx lib/core.sh jobs/health-check.sh tests/smoke.sh` and `bash tests/smoke.sh`. CI runs these checks on pushes and pull requests. Physical Android/Termux validation is still required before production use.
+
 ## Safety
 TMX does not automatically restore, delete, upload, publish, or change Android settings. Review `docs/SECURITY.md` before use. This project is under active development; test backups and restore procedures on disposable data first.
