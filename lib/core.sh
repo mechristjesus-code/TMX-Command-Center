@@ -85,7 +85,7 @@ tmx_backup() {
 tmx_backups_list() {
   mkdir -p "$TMX_BACKUPS"
   for file in "$TMX_BACKUPS"/tmx-*.tar.gz; do
-    [[ -f "$file" ]] && printf '%s\\n' "$file"
+    [[ -f "$file" ]] && printf '%s\n' "$file"
   done
 }
 tmx_backup_verify() {
