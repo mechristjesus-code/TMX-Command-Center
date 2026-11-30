@@ -1,0 +1,17 @@
+name: TMX checks
+
+on:
+  push:
+    branches: ["main", "feature/**"]
+  pull_request:
+
+jobs:
+  shell-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax checks
+        run: |
+          bash -n install.sh bin/tmx lib/core.sh jobs/health-check.sh tests/smoke.sh
+      - name: Isolated smoke tests
+        run: bash tests/smoke.sh
