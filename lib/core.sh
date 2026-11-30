@@ -36,8 +36,8 @@ tmx_config_show() { tmx_init_config; tmx_validate_config_file || { echo "Invalid
 tmx_config_set() {
   local key="${1:-}" value="${2:-}" tmp
   case "$key" in
-    backup_retention) [[ "$value" =~ ^[0-9]+$ ]] && (( value>=1 && value<=100 )) || { echo "backup_retention must be 1..100" >&2; return 2; } ;;
-    log_lines) [[ "$value" =~ ^[0-9]+$ ]] && (( value>=10 && value<=5000 )) || { echo "log_lines must be 10..5000" >&2; return 2; } ;;
+    backup_retention) [[ "$value" =~ ^[0-9]+$ ]] && (( 10#$value>=1 && 10#$value<=100 )) || { echo "backup_retention must be 1..100" >&2; return 2; } ;;
+    log_lines) [[ "$value" =~ ^[0-9]+$ ]] && (( 10#$value>=10 && 10#$value<=5000 )) || { echo "log_lines must be 10..5000" >&2; return 2; } ;;
     *) echo "Unknown setting: $key" >&2; return 2 ;;
   esac
   tmx_init_config
