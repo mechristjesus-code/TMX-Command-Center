@@ -56,7 +56,7 @@ tmx_backup() (
   [[ ! -e "$dest" ]] || dest="$TMX_BACKUPS/tmx-$stamp-$$.tar.gz"
   stage="$(mktemp -d "${TMPDIR:-/tmp}/tmx-stage.XXXXXX")"
   tmp="$(mktemp "${TMPDIR:-/tmp}/tmx-backup.XXXXXX.tar.gz")"
-  checksum_tmp="$dest.sha256.tmp.$"
+  checksum_tmp="$(mktemp "$TMX_BACKUPS/.tmx-checksum.XXXXXX")"
   trap 'rm -rf "$stage"; rm -f "$tmp" "$checksum_tmp"' EXIT
   mkdir -p "$stage/config" "$stage/data"
   [[ ! -d "$TMX_CONFIG_DIR" ]] || cp -R "$TMX_CONFIG_DIR/." "$stage/config/"
