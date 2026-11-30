@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+- Write SHA-256 sidecars using archive-relative filenames so verification works from any working directory.
+- Publish checksum sidecars atomically after successful generation.
+- Expand regression tests for cross-directory verification and invalid-configuration status.
+
+
 ## 0.3.1
 - Fix backup cleanup scope so the EXIT trap runs inside a subshell with valid local paths.
 - Expand smoke coverage for version, config bounds, allowlisted jobs, backup listing, checksum tampering, and activity logging.
